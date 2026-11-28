@@ -10,6 +10,8 @@ import {
 import { Link } from "react-router-dom";
 import { supabase } from "../../../lib/supabase";
 import PageHeader from "../PageHeader";
+import { useBusinessSettings } from "../../../hooks/useBusinessSettings";
+import { businessToday, dateKey, resolveTimeZone } from "../../../lib/businessTime";
 import type { Appointment, Service } from "../../../lib/types";
 
 interface Stat {
@@ -24,6 +26,7 @@ export default function Overview() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
+  const { settings } = useBusinessSettings();
 
   useEffect(() => {
     (async () => {
@@ -41,12 +44,14 @@ export default function Overview() {
     })();
   }, []);
 
-  const today = new Date();
+  // "Today" is the business's day (device date only when the time zone setting is unusable).
+  const timeZone = resolveTimeZone(settings);
+  const todayKey = dateKey(timeZone ? businessToday(timeZone) : new Date());
   const upcoming = appointments.filter(
     (a) =>
       a.status !== "cancelled" &&
       a.status !== "completed" &&
-      new Date(`${a.appointment_date}T00:00:00`) >= new Date(format(today, "yyyy-MM-dd"))
+      a.appointment_date >= todayKey
   );
   const pending = appointments.filter((a) => a.status === "pending").length;
   const completed = appointments.filter((a) => a.status === "completed").length;

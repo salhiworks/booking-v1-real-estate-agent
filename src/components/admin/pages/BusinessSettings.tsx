@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Check, Loader2 } from "lucide-react";
 import { supabase } from "../../../lib/supabase";
 import PageHeader from "../PageHeader";
+import { DEFAULT_TIME_ZONE, timeZoneOptions } from "../../../lib/businessTime";
 import type { BusinessSettings } from "../../../lib/types";
 
 interface FormState {
@@ -21,7 +22,7 @@ const EMPTY: FormState = {
   business_address: "",
   slot_interval_minutes: 30,
   booking_notice_hours: 24,
-  time_zone: "",
+  time_zone: DEFAULT_TIME_ZONE,
 };
 
 export default function BusinessSettingsPage() {
@@ -30,6 +31,7 @@ export default function BusinessSettingsPage() {
   const [saving, setSaving] = useState(false);
   const [settingsId, setSettingsId] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<number | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -48,7 +50,7 @@ export default function BusinessSettingsPage() {
           business_address: s.business_address || "",
           slot_interval_minutes: s.slot_interval_minutes ?? 30,
           booking_notice_hours: s.booking_notice_hours ?? 24,
-          time_zone: s.time_zone || "",
+          time_zone: s.time_zone || DEFAULT_TIME_ZONE,
         });
       }
       setLoading(false);
@@ -57,6 +59,7 @@ export default function BusinessSettingsPage() {
 
   const save = async () => {
     setSaving(true);
+    setSaveError(null);
     try {
       const payload = {
         business_name: form.business_name.trim() || null,
@@ -65,19 +68,27 @@ export default function BusinessSettingsPage() {
         business_address: form.business_address.trim() || null,
         slot_interval_minutes: Number(form.slot_interval_minutes),
         booking_notice_hours: Number(form.booking_notice_hours),
-        time_zone: form.time_zone.trim() || "America/New_York",
+        time_zone: form.time_zone,
       };
       if (settingsId) {
-        await supabase
+        const { error } = await supabase
           .from("business_settings")
           .update(payload)
           .eq("id", settingsId);
+        if (error) {
+          setSaveError(error.message);
+          return;
+        }
       } else {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from("business_settings")
           .insert(payload)
           .select()
           .single();
+        if (error) {
+          setSaveError(error.message);
+          return;
+        }
         if (data) setSettingsId((data as BusinessSettings).id);
       }
       setSavedAt(Date.now());
@@ -212,14 +223,19 @@ export default function BusinessSettingsPage() {
               </div>
               <div>
                 <label className="label">Time Zone</label>
-                <input
+                <select
                   className="input mt-2"
                   value={form.time_zone}
                   onChange={(e) => setForm({ ...form, time_zone: e.target.value })}
-                  placeholder="America/New_York"
-                />
+                >
+                  {timeZoneOptions(form.time_zone).map((tz) => (
+                    <option key={tz} value={tz}>
+                      {tz}
+                    </option>
+                  ))}
+                </select>
                 <p className="text-xs text-ink-500 mt-1">
-                  IANA time zone, e.g. America/New_York
+                  Bookings, availability and booking notice use this time zone.
                 </p>
               </div>
             </div>
@@ -227,7 +243,11 @@ export default function BusinessSettingsPage() {
         </div>
       )}
 
-      {savedAt && (
+      {saveError && (
+        <p className="mt-4 text-sm text-red-600">{saveError}</p>
+      )}
+
+      {savedAt && !saveError && (
         <p className="mt-4 text-sm text-emerald2-600">
           ✓ Saved at {new Date(savedAt).toLocaleTimeString()}
         </p>

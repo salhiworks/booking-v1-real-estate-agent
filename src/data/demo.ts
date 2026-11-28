@@ -15,6 +15,7 @@ export const DEMO_BUSINESS_SETTINGS: BusinessSettings = {
   business_address: "118 Hill Street, Suite 4, Bayside",
   slot_interval_minutes: 30,
   booking_notice_hours: 12,
+  time_zone: "America/New_York",
   created_at: new Date().toISOString(),
 };
 

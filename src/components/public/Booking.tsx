@@ -7,7 +7,6 @@ import {
   isSameDay,
   isSameMonth,
   startOfMonth,
-  startOfDay,
   startOfWeek,
 } from "date-fns";
 import {
@@ -39,30 +38,50 @@ import type {
 } from "../../lib/types";
 import { getServiceImage, IMAGES } from "../../data/serviceImages";
 import BookingSuccess from "./BookingSuccess";
-import { businessNow } from "../../lib/businessTime";
+import { businessToday, DEFAULT_TIME_ZONE, resolveTimeZone } from "../../lib/businessTime";
 
 interface BookingProps {
   services: Service[];
   businessHours: BusinessHour[];
   blockedDates: BlockedDate[];
   settings: BusinessSettings | null;
+  loadError?: boolean;
+  onRetryLoad?: () => void;
 }
 
 const STEP_LABELS = ["Service", "Date & Time", "Your details", "Confirm"];
+
+const SETUP_TITLE = "Online booking isn't set up yet.";
+const SETUP_SQL = "Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor.";
+const SETUP_TIME_ZONE = "Site owner: choose your business time zone in the dashboard Settings.";
+const LOAD_FAILED = "We couldn't load the available times. Please try again.";
+
+interface BookingNotice {
+  title: string;
+  detail?: string;
+  retry?: boolean;
+}
 
 export default function Booking({
   services,
   businessHours,
   blockedDates,
   settings,
+  loadError,
+  onRetryLoad,
 }: BookingProps) {
+  // The business's time zone (null: the settings row has a missing or invalid time_zone).
+  const timeZone = resolveTimeZone(settings);
   const [step, setStep] = useState(0);
   const [selectedServiceId, setSelectedServiceId] = useState<string>("");
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<TimeSlot | null>(null);
-  const [calendarMonth, setCalendarMonth] = useState<Date>(startOfMonth(new Date()));
+  const [calendarMonth, setCalendarMonth] = useState<Date>(() =>
+    startOfMonth(businessToday(timeZone ?? DEFAULT_TIME_ZONE))
+  );
   const [appointments, setAppointments] = useState<BookedSlot[]>([]);
   const [slotsVersion, setSlotsVersion] = useState(0);
+  const [slotsError, setSlotsError] = useState<"missing" | "failed" | null>(null);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -106,16 +125,23 @@ export default function Booking({
     return () => window.removeEventListener("preselect-service", handler);
   }, []);
 
+  // The calendar starts on the business's current month once its time zone is known.
+  useEffect(() => {
+    if (timeZone) setCalendarMonth(startOfMonth(businessToday(timeZone)));
+  }, [timeZone]);
+
   // Load busy times (get_booked_slots: no personal data) for the visible range.
   useEffect(() => {
     if (!selectedService) return;
     if (!isSupabaseConfigured) {
       setAppointments([]);
+      setSlotsError(null);
       setLoadingSlots(false);
       return;
     }
     let cancelled = false;
     setLoadingSlots(true);
+    setSlotsError(null);
     (async () => {
       try {
         const rangeStart = startOfMonth(calendarMonth);
@@ -125,14 +151,21 @@ export default function Booking({
           p_to: toDateString(rangeEnd),
         });
         if (err) {
-          // The database still refuses overlaps, so continue with no busy times.
-          console.warn("Could not load booked times:", err);
-          if (!cancelled) setAppointments([]);
+          // Never "all times free": a missing function means older SQL, anything else is a retry.
+          if (!cancelled) {
+            setAppointments([]);
+            setSelectedSlot(null);
+            setSlotsError(err.code === "PGRST202" || err.code === "42883" ? "missing" : "failed");
+          }
         } else if (!cancelled) {
           setAppointments((data || []) as BookedSlot[]);
         }
       } catch {
-        if (!cancelled) setAppointments([]);
+        if (!cancelled) {
+          setAppointments([]);
+          setSelectedSlot(null);
+          setSlotsError("failed");
+        }
       } finally {
         if (!cancelled) setLoadingSlots(false);
       }
@@ -142,8 +175,21 @@ export default function Booking({
     };
   }, [calendarMonth, selectedService, slotsVersion]);
 
+  // Shown instead of the time slots when booking cannot work yet (no time slots in that state).
+  const notice: BookingNotice | null =
+    timeZone === null
+      ? {
+          title: SETUP_TITLE,
+          detail: settings?.time_zone === undefined ? SETUP_SQL : SETUP_TIME_ZONE,
+        }
+      : slotsError === "missing"
+      ? { title: SETUP_TITLE, detail: SETUP_SQL }
+      : slotsError === "failed"
+      ? { title: LOAD_FAILED, retry: true }
+      : null;
+
   const slotsForSelectedDate: TimeSlot[] = useMemo(() => {
-    if (!selectedService || !selectedDate) return [];
+    if (!selectedService || !selectedDate || !timeZone || slotsError) return [];
     return generateAvailableSlots({
       selectedDate,
       service: selectedService,
@@ -151,8 +197,9 @@ export default function Booking({
       blockedDates,
       appointments,
       settings,
+      timeZone,
     });
-  }, [selectedService, selectedDate, businessHours, blockedDates, appointments, settings]);
+  }, [selectedService, selectedDate, businessHours, blockedDates, appointments, settings, timeZone, slotsError]);
 
   const validateDetails = () => {
     if (!fullName.trim()) return "Please enter your full name.";
@@ -256,7 +303,14 @@ export default function Booking({
 
         <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-8">
-            {success ? (
+            {loadError ? (
+              <div className="card p-10 text-center">
+                <p className="font-medium text-ink-800">{LOAD_FAILED}</p>
+                <button className="btn-secondary mt-5" onClick={onRetryLoad}>
+                  Try again
+                </button>
+              </div>
+            ) : success ? (
               <BookingSuccess {...success} onClose={resetFlow} />
             ) : (
               <div className="card overflow-hidden">
@@ -288,7 +342,9 @@ export default function Booking({
                       selectedSlot={selectedSlot}
                       onSelectSlot={setSelectedSlot}
                       loadingSlots={loadingSlots}
-                      timeZone={settings?.time_zone}
+                      today={businessToday(timeZone ?? DEFAULT_TIME_ZONE)}
+                      notice={notice}
+                      onRetry={() => setSlotsVersion((v) => v + 1)}
                     />
                   )}
                   {step === 2 && (
@@ -582,7 +638,9 @@ function StepDateTime({
   selectedSlot,
   onSelectSlot,
   loadingSlots,
-  timeZone,
+  today,
+  notice,
+  onRetry,
 }: {
   service: Service;
   month: Date;
@@ -595,9 +653,10 @@ function StepDateTime({
   selectedSlot: TimeSlot | null;
   onSelectSlot: (s: TimeSlot) => void;
   loadingSlots: boolean;
-  timeZone?: string;
+  today: Date;
+  notice: BookingNotice | null;
+  onRetry: () => void;
 }) {
-  const today = startOfDay(businessNow(timeZone));
   const monthStart = startOfMonth(month);
   const gridStart = startOfWeek(monthStart, { weekStartsOn: 0 });
   const days = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
@@ -682,7 +741,17 @@ function StepDateTime({
         </div>
 
         <div className="mt-5">
-          {!selectedDate ? (
+          {notice ? (
+            <div className="rounded-2xl bg-sand-50 p-8 text-center text-ink-600 ring-1 ring-sand-200">
+              <p className="font-medium text-ink-800">{notice.title}</p>
+              {notice.detail && <p className="text-sm mt-1">{notice.detail}</p>}
+              {notice.retry && (
+                <button className="btn-secondary mt-4" onClick={onRetry}>
+                  Try again
+                </button>
+              )}
+            </div>
+          ) : !selectedDate ? (
             <div className="rounded-2xl border border-dashed border-ink-200 p-10 text-center text-ink-500 bg-sand-50/40">
               <CalendarIcon className="h-6 w-6 mx-auto mb-2 text-ink-400" />
               <p className="text-sm">Select a date to see available times.</p>

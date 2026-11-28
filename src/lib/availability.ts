@@ -44,6 +44,7 @@ export interface SlotInputs {
   blockedDates: BlockedDate[];
   appointments: BookedSlot[];
   settings: BusinessSettings | null;
+  timeZone: string;
 }
 
 export function generateAvailableSlots({
@@ -53,6 +54,7 @@ export function generateAvailableSlots({
   blockedDates,
   appointments,
   settings,
+  timeZone,
 }: SlotInputs): TimeSlot[] {
   if (!service) return [];
   const dayStart = startOfDay(selectedDate);
@@ -75,7 +77,7 @@ export function generateAvailableSlots({
 
   const interval = Math.max(5, settings?.slot_interval_minutes ?? 30);
   const noticeHours = Math.max(0, settings?.booking_notice_hours ?? 0);
-  const earliestAllowed = addMinutes(businessNow(settings?.time_zone), noticeHours * 60);
+  const earliestAllowed = addMinutes(businessNow(timeZone), noticeHours * 60);
 
   const dayAppointments = appointments.filter(
     (a) => a.appointment_date === dateString

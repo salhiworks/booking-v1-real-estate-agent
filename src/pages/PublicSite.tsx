@@ -35,10 +35,13 @@ export default function PublicSite() {
     isSupabaseConfigured ? null : DEMO_BUSINESS_SETTINGS
   );
   const [loadingServices, setLoadingServices] = useState(isSupabaseConfigured);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     let alive = true;
+    setLoadError(false);
     (async () => {
       try {
         const [svc, bh, bd, bs] = await Promise.all([
@@ -59,6 +62,11 @@ export default function PublicSite() {
             .maybeSingle(),
         ]);
         if (!alive) return;
+        if (import.meta.env.PROD && (svc.error || bh.error || bd.error || bs.error)) {
+          // Production never falls back to demo data: show "try again" instead.
+          setLoadError(true);
+          return;
+        }
         if (svc.data && svc.data.length > 0) {
           setServices(svc.data as Service[]);
         } else {
@@ -67,14 +75,18 @@ export default function PublicSite() {
         if (bh.data && bh.data.length > 0) {
           setBusinessHours(bh.data as BusinessHour[]);
         } else {
-          // Fall back so the booking calendar still shows something usable
-          setBusinessHours(DEMO_BUSINESS_HOURS);
+          // Development only: fall back so the booking calendar still shows something usable
+          setBusinessHours(import.meta.env.DEV ? DEMO_BUSINESS_HOURS : []);
         }
         if (bd.data) setBlockedDates(bd.data as BlockedDate[]);
         if (bs.data) setSettings(bs.data as BusinessSettings);
       } catch {
         // Network/config issue — keep demo defaults so UI doesn't break
         if (!alive) return;
+        if (import.meta.env.PROD) {
+          setLoadError(true);
+          return;
+        }
         setServices((prev) => (prev.length === 0 ? DEMO_SERVICES : prev));
         setBusinessHours((prev) => (prev.length === 0 ? DEMO_BUSINESS_HOURS : prev));
         setSettings((prev) => prev ?? DEMO_BUSINESS_SETTINGS);
@@ -85,7 +97,7 @@ export default function PublicSite() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   const brand = settings?.business_name || DEFAULT_BRAND;
 
@@ -101,6 +113,8 @@ export default function PublicSite() {
           businessHours={businessHours}
           blockedDates={blockedDates}
           settings={settings}
+          loadError={loadError}
+          onRetryLoad={() => setReloadKey((k) => k + 1)}
         />
       </main>
       <Footer settings={settings} brand={brand} />
