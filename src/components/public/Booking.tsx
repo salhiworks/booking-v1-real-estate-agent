@@ -7,7 +7,7 @@ import {
   isSameDay,
   isSameMonth,
   startOfMonth,
-  startOfToday,
+  startOfDay,
   startOfWeek,
 } from "date-fns";
 import {
@@ -30,8 +30,8 @@ import {
   toTimeString,
 } from "../../lib/availability";
 import type {
-  Appointment,
   BlockedDate,
+  BookedSlot,
   BusinessHour,
   BusinessSettings,
   Service,
@@ -39,6 +39,7 @@ import type {
 } from "../../lib/types";
 import { getServiceImage, IMAGES } from "../../data/serviceImages";
 import BookingSuccess from "./BookingSuccess";
+import { businessNow } from "../../lib/businessTime";
 
 interface BookingProps {
   services: Service[];
@@ -60,7 +61,8 @@ export default function Booking({
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<TimeSlot | null>(null);
   const [calendarMonth, setCalendarMonth] = useState<Date>(startOfMonth(new Date()));
-  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [appointments, setAppointments] = useState<BookedSlot[]>([]);
+  const [slotsVersion, setSlotsVersion] = useState(0);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -104,7 +106,7 @@ export default function Booking({
     return () => window.removeEventListener("preselect-service", handler);
   }, []);
 
-  // Load month appointments to compute availability for the visible range.
+  // Load busy times (get_booked_slots: no personal data) for the visible range.
   useEffect(() => {
     if (!selectedService) return;
     if (!isSupabaseConfigured) {
@@ -118,16 +120,16 @@ export default function Booking({
       try {
         const rangeStart = startOfMonth(calendarMonth);
         const rangeEnd = endOfMonth(addMonths(calendarMonth, 1));
-        const { data, error: err } = await supabase
-          .from("appointments")
-          .select("id, appointment_date, start_time, end_time, status, service_id")
-          .gte("appointment_date", toDateString(rangeStart))
-          .lte("appointment_date", toDateString(rangeEnd));
+        const { data, error: err } = await supabase.rpc("get_booked_slots", {
+          p_from: toDateString(rangeStart),
+          p_to: toDateString(rangeEnd),
+        });
         if (err) {
-          // If the table can't be read publicly, fall back to empty.
+          // The database still refuses overlaps, so continue with no busy times.
+          console.warn("Could not load booked times:", err);
           if (!cancelled) setAppointments([]);
         } else if (!cancelled) {
-          setAppointments((data || []) as Appointment[]);
+          setAppointments((data || []) as BookedSlot[]);
         }
       } catch {
         if (!cancelled) setAppointments([]);
@@ -138,7 +140,7 @@ export default function Booking({
     return () => {
       cancelled = true;
     };
-  }, [calendarMonth, selectedService]);
+  }, [calendarMonth, selectedService, slotsVersion]);
 
   const slotsForSelectedDate: TimeSlot[] = useMemo(() => {
     if (!selectedService || !selectedDate) return [];
@@ -192,7 +194,16 @@ export default function Booking({
         .from("appointments")
         .insert(payload);
       if (insertError) {
-        throw insertError;
+        if (insertError.code === "23P01") {
+          // Someone else just took this time: refresh busy times, back to time selection, keep the form.
+          setSelectedSlot(null);
+          setSlotsVersion((v) => v + 1);
+          setStep(1);
+          setError(insertError.message || "That time was just booked. Please choose another time.");
+          return;
+        }
+        setError(insertError.message || "We couldn't submit your request. Please try again.");
+        return;
       }
       setSuccess({
         service: selectedService,
@@ -277,6 +288,7 @@ export default function Booking({
                       selectedSlot={selectedSlot}
                       onSelectSlot={setSelectedSlot}
                       loadingSlots={loadingSlots}
+                      timeZone={settings?.time_zone}
                     />
                   )}
                   {step === 2 && (
@@ -328,7 +340,10 @@ export default function Booking({
                           (step === 1 && (!selectedDate || !selectedSlot)) ||
                           (step === 2 && !!validateDetails())
                         }
-                        onClick={() => setStep((s) => Math.min(3, s + 1))}
+                        onClick={() => {
+                          setError(null);
+                          setStep((s) => Math.min(3, s + 1));
+                        }}
                       >
                         Continue
                         <ArrowRight className="h-4 w-4" />
@@ -567,6 +582,7 @@ function StepDateTime({
   selectedSlot,
   onSelectSlot,
   loadingSlots,
+  timeZone,
 }: {
   service: Service;
   month: Date;
@@ -579,8 +595,9 @@ function StepDateTime({
   selectedSlot: TimeSlot | null;
   onSelectSlot: (s: TimeSlot) => void;
   loadingSlots: boolean;
+  timeZone?: string;
 }) {
-  const today = startOfToday();
+  const today = startOfDay(businessNow(timeZone));
   const monthStart = startOfMonth(month);
   const gridStart = startOfWeek(monthStart, { weekStartsOn: 0 });
   const days = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));

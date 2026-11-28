@@ -6,13 +6,14 @@ import {
   startOfDay,
 } from "date-fns";
 import type {
-  Appointment,
   BlockedDate,
+  BookedSlot,
   BusinessHour,
   BusinessSettings,
   Service,
   TimeSlot,
 } from "./types";
+import { businessNow } from "./businessTime";
 
 const TIME_FORMAT = "HH:mm:ss";
 const TIME_FORMAT_SHORT = "HH:mm";
@@ -41,7 +42,7 @@ export interface SlotInputs {
   service: Service;
   businessHours: BusinessHour[];
   blockedDates: BlockedDate[];
-  appointments: Appointment[];
+  appointments: BookedSlot[];
   settings: BusinessSettings | null;
 }
 
@@ -74,10 +75,10 @@ export function generateAvailableSlots({
 
   const interval = Math.max(5, settings?.slot_interval_minutes ?? 30);
   const noticeHours = Math.max(0, settings?.booking_notice_hours ?? 0);
-  const earliestAllowed = addMinutes(new Date(), noticeHours * 60);
+  const earliestAllowed = addMinutes(businessNow(settings?.time_zone), noticeHours * 60);
 
   const dayAppointments = appointments.filter(
-    (a) => a.appointment_date === dateString && a.status !== "cancelled"
+    (a) => a.appointment_date === dateString
   );
 
   const slots: TimeSlot[] = [];

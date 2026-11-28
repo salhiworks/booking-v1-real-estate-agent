@@ -56,6 +56,12 @@ export default function AppointmentsPage() {
       setAppointments((prev) =>
         prev.map((a) => (a.id === id ? { ...a, status } : a))
       );
+    } else {
+      alert(
+        error.code === "23P01"
+          ? "This time overlaps another booking."
+          : error.message || "Could not update the status. Please try again."
+      );
     }
     setUpdatingId(null);
   };
