@@ -99,9 +99,9 @@ function SummaryRow({
       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink-50 text-ink-700 shrink-0">
         {icon}
       </span>
-      <div>
+      <div className="min-w-0">
         <p className="text-xs uppercase tracking-wider text-ink-500">{label}</p>
-        <p className="text-ink-900 font-medium mt-0.5">{value}</p>
+        <p className="text-ink-900 font-medium mt-0.5 [overflow-wrap:anywhere]">{value}</p>
       </div>
     </div>
   );

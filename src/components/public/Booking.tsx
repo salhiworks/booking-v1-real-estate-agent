@@ -934,7 +934,7 @@ function ReviewRow({
       }`}
     >
       <p className="text-[11px] uppercase tracking-wider text-ink-500">{label}</p>
-      <p className="text-ink-900 mt-1">{value}</p>
+      <p className="text-ink-900 mt-1 [overflow-wrap:anywhere]">{value}</p>
     </div>
   );
 }

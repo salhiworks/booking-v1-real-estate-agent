@@ -95,7 +95,7 @@ export default function About() {
               ))}
             </div>
 
-            <div className="mt-10 grid grid-cols-4 gap-4 border-t border-ink-200 pt-8">
+            <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-ink-200 pt-8">
               {stats.map((s) => (
                 <div key={s.label}>
                   <p className="font-display text-2xl sm:text-3xl text-ink-950">
