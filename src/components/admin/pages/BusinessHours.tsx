@@ -145,6 +145,7 @@ export default function BusinessHoursPage() {
                   <span className="relative inline-flex items-center">
                     <input
                       type="checkbox"
+                      aria-label={`Open on ${weekdayLabel(r.weekday)}`}
                       className="sr-only peer"
                       checked={r.is_open}
                       onChange={(e) =>
