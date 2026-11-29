@@ -835,7 +835,7 @@ function StepDetails({
     <div>
       <h3 className="font-display text-2xl">Your details</h3>
       <p className="text-ink-600 mt-1">
-        We'll use these to confirm your appointment and send the calendar invite.
+        We'll use these to confirm your request.
       </p>
 
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">

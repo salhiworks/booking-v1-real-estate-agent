@@ -79,7 +79,7 @@ export default function BookingSuccess({
       </div>
 
       <p className="text-xs text-ink-500 text-center mt-6">
-        A calendar invite will follow once your appointment is confirmed by the agent.
+        The agent will review your request and confirm it by email.
       </p>
     </div>
   );
