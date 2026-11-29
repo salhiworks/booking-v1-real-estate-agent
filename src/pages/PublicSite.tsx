@@ -35,13 +35,14 @@ export default function PublicSite() {
     isSupabaseConfigured ? null : DEMO_BUSINESS_SETTINGS
   );
   const [loadingServices, setLoadingServices] = useState(isSupabaseConfigured);
-  const [loadError, setLoadError] = useState(false);
+  // "setup": a table is missing (a new, empty Supabase project); "failed": anything else.
+  const [loadError, setLoadError] = useState<"setup" | "failed" | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     let alive = true;
-    setLoadError(false);
+    setLoadError(null);
     (async () => {
       try {
         const [svc, bh, bd, bs] = await Promise.all([
@@ -62,9 +63,12 @@ export default function PublicSite() {
             .maybeSingle(),
         ]);
         if (!alive) return;
-        if (import.meta.env.PROD && (svc.error || bh.error || bd.error || bs.error)) {
-          // Production never falls back to demo data: show "try again" instead.
-          setLoadError(true);
+        const errors = [svc.error, bh.error, bd.error, bs.error];
+        if (import.meta.env.PROD && errors.some(Boolean)) {
+          // Production never falls back to demo data: show the setup message or "try again".
+          setLoadError(
+            errors.some((e) => e?.code === "PGRST205" || e?.code === "42P01") ? "setup" : "failed"
+          );
           return;
         }
         if (svc.data && svc.data.length > 0) {
@@ -84,7 +88,7 @@ export default function PublicSite() {
         // Network/config issue — keep demo defaults so UI doesn't break
         if (!alive) return;
         if (import.meta.env.PROD) {
-          setLoadError(true);
+          setLoadError("failed");
           return;
         }
         setServices((prev) => (prev.length === 0 ? DEMO_SERVICES : prev));

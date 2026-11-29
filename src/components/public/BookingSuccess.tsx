@@ -28,7 +28,7 @@ export default function BookingSuccess({
 }: BookingSuccessProps) {
   return (
     <div className="card p-8 lg:p-12 animate-fade-up">
-      <div className="flex flex-col items-center text-center">
+      <div role="status" className="flex flex-col items-center text-center">
         <div className="relative">
           <span className="absolute inset-0 bg-emerald2-500/15 rounded-full blur-xl" />
           <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-emerald2-500 text-white shadow-elevated">

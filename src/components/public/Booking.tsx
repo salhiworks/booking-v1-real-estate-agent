@@ -45,7 +45,7 @@ interface BookingProps {
   businessHours: BusinessHour[];
   blockedDates: BlockedDate[];
   settings: BusinessSettings | null;
-  loadError?: boolean;
+  loadError?: "setup" | "failed" | null;
   onRetryLoad?: () => void;
 }
 
@@ -53,6 +53,9 @@ const STEP_LABELS = ["Service", "Date & Time", "Your details", "Confirm"];
 
 const SETUP_TITLE = "Online booking isn't set up yet.";
 const SETUP_SQL = "Site owner: run the Full Setup SQL from the guide in the Supabase SQL Editor.";
+const UPDATE_TITLE = "Online booking needs a database update.";
+const UPDATE_SQL =
+  "Site owner: this database was set up with an earlier version of the guide. Don't run the Full Setup SQL again — it can't update existing tables. See \"Database setup is out of date\" in the project README.";
 const SETUP_TIME_ZONE = "Site owner: choose your business time zone in the dashboard Settings.";
 const LOAD_FAILED = "We couldn't load the available times. Please try again.";
 
@@ -178,12 +181,11 @@ export default function Booking({
   // Shown instead of the time slots when booking cannot work yet (no time slots in that state).
   const notice: BookingNotice | null =
     timeZone === null
-      ? {
-          title: SETUP_TITLE,
-          detail: settings?.time_zone === undefined ? SETUP_SQL : SETUP_TIME_ZONE,
-        }
+      ? settings?.time_zone === undefined
+        ? { title: UPDATE_TITLE, detail: UPDATE_SQL }
+        : { title: SETUP_TITLE, detail: SETUP_TIME_ZONE }
       : slotsError === "missing"
-      ? { title: SETUP_TITLE, detail: SETUP_SQL }
+      ? { title: UPDATE_TITLE, detail: UPDATE_SQL }
       : slotsError === "failed"
       ? { title: LOAD_FAILED, retry: true }
       : null;
@@ -303,7 +305,12 @@ export default function Booking({
 
         <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-8">
-            {loadError ? (
+            {loadError === "setup" ? (
+              <div className="card p-10 text-center">
+                <p className="font-medium text-ink-800">{SETUP_TITLE}</p>
+                <p className="text-sm text-ink-600 mt-1">{SETUP_SQL}</p>
+              </div>
+            ) : loadError ? (
               <div className="card p-10 text-center">
                 <p className="font-medium text-ink-800">{LOAD_FAILED}</p>
                 <button className="btn-secondary mt-5" onClick={onRetryLoad}>
@@ -372,7 +379,7 @@ export default function Booking({
                   )}
 
                   {error && (
-                    <div className="mt-6 flex items-start gap-3 rounded-xl bg-red-50 border border-red-100 p-4 text-sm text-red-700">
+                    <div role="alert" className="mt-6 flex items-start gap-3 rounded-xl bg-red-50 border border-red-100 p-4 text-sm text-red-700">
                       <AlertCircle className="h-4 w-4 mt-0.5" />
                       <p>{error}</p>
                     </div>
@@ -415,7 +422,7 @@ export default function Booking({
                         ) : (
                           <Check className="h-4 w-4" />
                         )}
-                        Confirm Appointment
+                        Request Appointment
                       </button>
                     )}
                   </div>
@@ -833,8 +840,9 @@ function StepDetails({
 
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="sm:col-span-2">
-          <label className="label">Full name</label>
+          <label htmlFor="booking-name" className="label">Full name</label>
           <input
+            id="booking-name"
             type="text"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
@@ -843,8 +851,9 @@ function StepDetails({
           />
         </div>
         <div>
-          <label className="label">Email</label>
+          <label htmlFor="booking-email" className="label">Email</label>
           <input
+            id="booking-email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -853,8 +862,9 @@ function StepDetails({
           />
         </div>
         <div>
-          <label className="label">Phone</label>
+          <label htmlFor="booking-phone" className="label">Phone</label>
           <input
+            id="booking-phone"
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
@@ -863,8 +873,9 @@ function StepDetails({
           />
         </div>
         <div className="sm:col-span-2">
-          <label className="label">Notes (optional)</label>
+          <label htmlFor="booking-notes" className="label">Notes (optional)</label>
           <textarea
+            id="booking-notes"
             rows={4}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
