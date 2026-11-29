@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Check, Loader2 } from "lucide-react";
 import { supabase } from "../../../lib/supabase";
 import PageHeader from "../PageHeader";
@@ -45,6 +45,7 @@ export default function BusinessSettingsPage() {
   // The time zone stored in the settings row (the reminder follows the saved value, not the select).
   const [savedTimeZone, setSavedTimeZone] = useState<string>(DEFAULT_TIME_ZONE);
   const [tzReminderDismissed, setTzReminderDismissed] = useState(readTzReminderDismissed);
+  const fieldId = useId();
 
   const dismissTzReminder = () => {
     setTzReminderDismissed(true);
@@ -153,8 +154,9 @@ export default function BusinessSettingsPage() {
 
             <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
-                <label className="label">Business Name</label>
+                <label htmlFor={`${fieldId}-name`} className="label">Business Name</label>
                 <input
+                  id={`${fieldId}-name`}
                   className="input mt-2"
                   value={form.business_name}
                   onChange={(e) =>
@@ -164,8 +166,9 @@ export default function BusinessSettingsPage() {
                 />
               </div>
               <div>
-                <label className="label">Business Email</label>
+                <label htmlFor={`${fieldId}-email`} className="label">Business Email</label>
                 <input
+                  id={`${fieldId}-email`}
                   type="email"
                   className="input mt-2"
                   value={form.business_email}
@@ -176,8 +179,9 @@ export default function BusinessSettingsPage() {
                 />
               </div>
               <div>
-                <label className="label">Business Phone</label>
+                <label htmlFor={`${fieldId}-phone`} className="label">Business Phone</label>
                 <input
+                  id={`${fieldId}-phone`}
                   type="tel"
                   className="input mt-2"
                   value={form.business_phone}
@@ -188,8 +192,9 @@ export default function BusinessSettingsPage() {
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="label">Business Address</label>
+                <label htmlFor={`${fieldId}-address`} className="label">Business Address</label>
                 <input
+                  id={`${fieldId}-address`}
                   className="input mt-2"
                   value={form.business_address}
                   onChange={(e) =>
@@ -209,8 +214,9 @@ export default function BusinessSettingsPage() {
 
             <div className="mt-5 space-y-4">
               <div>
-                <label className="label">Slot Interval (minutes)</label>
+                <label htmlFor={`${fieldId}-interval`} className="label">Slot Interval (minutes)</label>
                 <input
+                  id={`${fieldId}-interval`}
                   type="number"
                   min={5}
                   step={5}
@@ -228,8 +234,9 @@ export default function BusinessSettingsPage() {
                 </p>
               </div>
               <div>
-                <label className="label">Booking Notice (hours)</label>
+                <label htmlFor={`${fieldId}-notice`} className="label">Booking Notice (hours)</label>
                 <input
+                  id={`${fieldId}-notice`}
                   type="number"
                   min={0}
                   className="input mt-2"
@@ -246,8 +253,9 @@ export default function BusinessSettingsPage() {
                 </p>
               </div>
               <div>
-                <label className="label">Time Zone</label>
+                <label htmlFor={`${fieldId}-timezone`} className="label">Time Zone</label>
                 <select
+                  id={`${fieldId}-timezone`}
                   className="input mt-2"
                   value={form.time_zone}
                   onChange={(e) => setForm({ ...form, time_zone: e.target.value })}
@@ -281,14 +289,16 @@ export default function BusinessSettingsPage() {
       )}
 
       {saveError && (
-        <p className="mt-4 text-sm text-red-600">{saveError}</p>
+        <p role="alert" className="mt-4 text-sm text-red-600">{saveError}</p>
       )}
 
-      {savedAt && !saveError && (
-        <p className="mt-4 text-sm text-emerald2-600">
-          ✓ Saved at {new Date(savedAt).toLocaleTimeString()}
-        </p>
-      )}
+      <div role="status">
+        {savedAt && !saveError && (
+          <p className="mt-4 text-sm text-emerald2-600">
+            ✓ Saved at {new Date(savedAt).toLocaleTimeString()}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

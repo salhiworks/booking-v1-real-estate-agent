@@ -102,6 +102,7 @@ export default function AppointmentsPage() {
           <div className="flex items-center gap-2">
             <Filter className="h-4 w-4 text-ink-500" />
             <select
+              aria-label="Filter by status"
               value={statusFilter}
               onChange={(e) =>
                 setStatusFilter(e.target.value as "all" | AppointmentStatus)
@@ -201,6 +202,7 @@ export default function AppointmentsPage() {
                       </td>
                       <td className="px-5 py-4 align-top text-right">
                         <select
+                          aria-label={`Status for ${a.full_name}`}
                           disabled={updatingId === a.id}
                           value={a.status}
                           onChange={(e) =>

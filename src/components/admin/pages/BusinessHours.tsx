@@ -166,6 +166,7 @@ export default function BusinessHoursPage() {
                 <div className="flex flex-1 items-center gap-3">
                   <input
                     type="time"
+                    aria-label={`${weekdayLabel(r.weekday)} opening time`}
                     disabled={!r.is_open}
                     value={timeToInput(r.start_time)}
                     onChange={(e) =>
@@ -176,6 +177,7 @@ export default function BusinessHoursPage() {
                   <span className="text-ink-400">—</span>
                   <input
                     type="time"
+                    aria-label={`${weekdayLabel(r.weekday)} closing time`}
                     disabled={!r.is_open}
                     value={timeToInput(r.end_time)}
                     onChange={(e) =>
