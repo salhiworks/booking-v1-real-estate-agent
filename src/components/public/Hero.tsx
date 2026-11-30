@@ -1,4 +1,4 @@
-import { ArrowRight, Sparkles, MapPin, Star } from "lucide-react";
+import { ArrowRight, Sparkles, MapPin } from "lucide-react";
 import { IMAGES } from "../../data/serviceImages";
 
 interface HeroProps {
@@ -40,7 +40,7 @@ export default function Hero({ city = "Bayside & Hillcrest" }: HeroProps) {
 
             <p className="mt-6 text-lg text-ink-600 max-w-xl leading-relaxed">
               A premium real estate advisory for buyers, sellers, and investors. Schedule a private
-              consultation with a licensed agent and move forward with clarity, market context, and
+              consultation with your agent and move forward with clarity, market context, and
               calm.
             </p>
 
@@ -73,13 +73,11 @@ export default function Hero({ city = "Bayside & Hillcrest" }: HeroProps) {
                 />
               </div>
               <div>
-                <div className="flex items-center gap-1 text-sand-500">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-3.5 w-3.5 fill-current" />
-                  ))}
+                <div className="flex items-center gap-1 text-sand-500 text-xs font-medium uppercase tracking-wider">
+                  Private consultations
                 </div>
                 <p className="text-xs text-ink-600 mt-0.5">
-                  Trusted by 320+ clients across the region
+                  For buyers, sellers, and investors
                 </p>
               </div>
             </div>
@@ -132,10 +130,10 @@ export default function Hero({ city = "Bayside & Hillcrest" }: HeroProps) {
             {/* Floating stat card */}
             <div className="hidden md:block absolute -left-8 bottom-6 card p-4 w-56 animate-fade-up">
               <p className="text-[11px] uppercase tracking-wider text-ink-500">
-                Average response
+                Consultations
               </p>
               <p className="font-display text-2xl text-ink-950 mt-0.5">
-                Under 2 hours
+                In person or video
               </p>
               <div className="mt-2 flex items-center gap-1.5">
                 <div className="h-1.5 w-1.5 rounded-full bg-emerald2-500" />

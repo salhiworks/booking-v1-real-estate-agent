@@ -486,7 +486,7 @@ export default function Booking({
 
               <div className="rounded-2xl bg-white p-5 ring-1 ring-ink-100 shadow-soft">
                 <p className="text-sm text-ink-700 leading-relaxed">
-                  Need to reach us before booking? Our team typically replies the same day.
+                  Need to reach us before booking? Call or write to us any time.
                   Confirmations are sent by email.
                 </p>
               </div>

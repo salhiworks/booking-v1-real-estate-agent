@@ -44,7 +44,7 @@ export const DEMO_SERVICES: Service[] = [
     id: "demo-viewing",
     name: "Property Viewing Appointment",
     description:
-      "A scheduled walk-through of a listing with one of our licensed agents, including market context.",
+      "A scheduled walk-through of a listing with one of our agents, including market context.",
     duration_minutes: 45,
     price: 0,
     is_active: true,

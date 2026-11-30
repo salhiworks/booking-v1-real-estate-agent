@@ -106,7 +106,7 @@ export default function Footer({ settings, brand }: FooterProps) {
           <div className="lg:col-span-3">
             <h4 className="text-[11px] uppercase tracking-[0.22em] text-ink-400">Get in touch</h4>
             <p className="mt-4 text-sm text-ink-300">
-              Prefer email? Our team typically responds the same day. For appointments, use the
+              Prefer email? Write to us any time. For appointments, use the
               booking calendar.
             </p>
             <a href="#booking" className="mt-5 inline-flex btn-primary bg-white text-ink-950 hover:bg-sand-100">
@@ -118,7 +118,7 @@ export default function Footer({ settings, brand }: FooterProps) {
         <div className="mt-16 pt-8 border-t border-ink-800 flex flex-col sm:flex-row gap-3 items-center justify-between text-xs text-ink-400">
           <p>© {new Date().getFullYear()} {brand}. All rights reserved.</p>
           <div className="flex items-center gap-5">
-            <span>Licensed real estate advisory</span>
+            <span>Real estate advisory</span>
             <Link to="/admin" className="hover:text-white">
               Agent Portal
             </Link>

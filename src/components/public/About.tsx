@@ -3,8 +3,8 @@ import { IMAGES } from "../../data/serviceImages";
 
 const trust = [
   {
-    title: "Licensed local agents",
-    body: "A small, senior team who works directly with you — no junior hand-offs.",
+    title: "Local agents",
+    body: "You work directly with your agent, from the first conversation onward.",
   },
   {
     title: "Buyer & seller strategy",
@@ -21,10 +21,10 @@ const trust = [
 ];
 
 const stats = [
-  { label: "Years in market", value: "18" },
-  { label: "Closed transactions", value: "640+" },
-  { label: "Client referrals", value: "72%" },
-  { label: "Neighborhoods covered", value: "26" },
+  { label: "Booking", value: "Online" },
+  { label: "Consultations", value: "1:1" },
+  { label: "Or in person", value: "Video" },
+  { label: "Market focus", value: "Local" },
 ];
 
 export default function About() {
@@ -56,11 +56,11 @@ export default function About() {
 
               <div className="hidden md:flex items-center gap-3 absolute -left-6 top-10 card px-4 py-3 w-56">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sand-100">
-                  <Award className="h-4 w-4 text-sand-700" />
+                  <CheckCircle2 className="h-4 w-4 text-sand-700" />
                 </span>
                 <div>
-                  <p className="text-xs text-ink-500">Top 1% in region</p>
-                  <p className="text-sm font-medium text-ink-900">2023 & 2024</p>
+                  <p className="text-xs text-ink-500">Every consultation</p>
+                  <p className="text-sm font-medium text-ink-900">Ends with a clear plan</p>
                 </div>
               </div>
             </div>
