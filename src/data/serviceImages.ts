@@ -27,8 +27,8 @@ const SERVICE_IMAGE_MAP: Array<{ match: RegExp; url: string; alt: string }> = [
   },
   {
     match: /seller|selling|listing/i,
-    url: "https://images.unsplash.com/photo-1556909114-44e3e9399a2e?auto=format&fit=crop&w=1200&q=80",
-    alt: "Listing strategy and seller consultation",
+    url: "https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=1200&q=80",
+    alt: "Modern home exterior at dusk, ready to list",
   },
   {
     match: /viewing|tour|showing|open house/i,
