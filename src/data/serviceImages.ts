@@ -22,8 +22,8 @@ export const IMAGES = {
 const SERVICE_IMAGE_MAP: Array<{ match: RegExp; url: string; alt: string }> = [
   {
     match: /buyer|buying|home buyer|first[- ]time/i,
-    url: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=1200&q=80",
-    alt: "Real estate agent meeting with home buyers",
+    url: "https://images.unsplash.com/photo-1741156386380-0236c72eb6f9?auto=format&fit=crop&w=1200&q=80",
+    alt: "A hand holding a set of house keys in front of an open doorway",
   },
   {
     match: /seller|selling|listing/i,

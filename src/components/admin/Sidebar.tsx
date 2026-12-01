@@ -8,6 +8,7 @@ import {
   Settings as SettingsIcon,
   ShieldOff,
   Sparkles,
+  X,
 } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 
@@ -23,12 +24,32 @@ const items = [
 interface SidebarProps {
   user: User | null;
   onSignOut: () => void;
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
 }
 
-export default function Sidebar({ user, onSignOut }: SidebarProps) {
+export default function Sidebar({
+  user,
+  onSignOut,
+  mobileOpen,
+  onCloseMobile,
+}: SidebarProps) {
   return (
-    <aside className="w-72 shrink-0 border-r border-ink-100 bg-white flex flex-col h-screen sticky top-0">
+    <>
+      {/* Mobile drawer overlay */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-ink-950/40 lg:hidden"
+          onClick={onCloseMobile}
+        />
+      )}
+    <aside
+      className={`w-72 shrink-0 border-r border-ink-100 bg-white flex flex-col h-screen sticky top-0 max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:transition-transform max-lg:duration-300 ${
+        mobileOpen ? "" : "max-lg:-translate-x-full"
+      }`}
+    >
       <div className="px-6 py-6 border-b border-ink-100">
+        <div className="flex items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy-900 text-white shadow-elevated">
             <Home className="h-4 w-4" />
@@ -42,6 +63,15 @@ export default function Sidebar({ user, onSignOut }: SidebarProps) {
             </p>
           </div>
         </div>
+          <button
+            type="button"
+            className="rounded-xl p-2 text-ink-600 hover:bg-ink-50 lg:hidden"
+            onClick={onCloseMobile}
+            aria-label="Close menu"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
@@ -50,6 +80,7 @@ export default function Sidebar({ user, onSignOut }: SidebarProps) {
             key={to}
             to={to}
             end={end}
+            onClick={onCloseMobile}
             className={({ isActive }) =>
               `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${
                 isActive
@@ -90,5 +121,6 @@ export default function Sidebar({ user, onSignOut }: SidebarProps) {
         </div>
       </div>
     </aside>
+    </>
   );
 }
